@@ -1,58 +1,23 @@
-// // console.log("Server is running on port 3000");
-// const express = require('express');
-// const app = express();
-
-// const mongoose = require('mongoose');
-// mongoose.connect("mongodb+srv://rushikeshGorde:<Hwksonu@1145>@cluster0.upqzgdi.mongodb.net/notesdb").then(function(){
-// app.get("/", function (req, res) {
-//     res.send("Hello World");
-// });
-
-// app.get("/notes", function (req, res) {
-//     res.send("This is notes page");
-// });
-// });
-
-// //home page route
-
-
-// app.listen(5000, function(){
-//     console.log("Server is running on port 5000");
-// });
 const express = require('express');
-const app = express();
 const mongoose = require('mongoose');
-const Note = require('./model/note');
 const bodyParser = require('body-parser');
-app.use(bodyParser.urlencoded({ extended: false }));
+
+const app = express();
+
 app.use(bodyParser.json());
 
-const mongodbPath = "mongodb+srv://rushikeshGorde:Hwksonu%401145@cluster0.upqzgdi.mongodb.net/notesdb";
+const mongodbPath = process.env.MONGO_URL; 
+
 mongoose.connect(mongodbPath)
-    .then(() => {
-        console.log("MongoDB Connected ✅");
+  .then(() => console.log("MongoDB Connected ✅"))
+  .catch(err => console.log("MongoDB Error ❌", err));
 
-        app.get("/", (req, res) => {
-            const response = {
-                message: "API is working properly"
-            };
-           
-        });
-        const notesRouter = require('./routes/Notes');
-        app.use('/api', notesRouter);
+app.get("/", (req, res) => {
+  res.send("API is working ✅");
+});
 
-        
-
-    })
-    .catch((err) => {
-        console.log("❌ Error connecting to MongoDB:", err);
-    });
-
-// app.listen(5000, () => {
-//     console.log("Server is running on port 5000");
-// });
+const notesRouter = require("./routes/Notes");
+app.use("/api", notesRouter);
 
 const PORT = process.env.PORT || 5000;
- app.listen(PORT, function(){
-    console.log(`Server is running on port ${PORT}`);
- })
+app.listen(PORT, () => console.log(`Server running on ${PORT}`));
